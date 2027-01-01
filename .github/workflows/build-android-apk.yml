@@ -65,7 +65,7 @@ jobs:
             "startUrl": "/",
             "iconUrl": "https://raw.githubusercontent.com/${{ github.repository }}/main/06-Iconos-y-Manifest/pwa-512x512.png",
             "maskableIconUrl": "https://raw.githubusercontent.com/${{ github.repository }}/main/06-Iconos-y-Manifest/pwa-maskable-512x512.png",
-            "webManifestUrl": "https://ais-pre-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/manifest.webmanifest",
+            "webManifestUrl": "http://127.0.0.1:4173/manifest.webmanifest",
             "signingKey": {
               "path": "./android.keystore",
               "alias": "drivefacuedu"
@@ -82,14 +82,46 @@ jobs:
           }
           EOF
           node -e "
+            const http = require('http');
             const path = require('path');
             const { TwaGenerator, TwaManifest, ConsoleLog } = require('@bubblewrap/core');
+            const webManifest = JSON.stringify({
+              name: 'Drive Facuedu AYUDA',
+              short_name: 'Drive AYUDA',
+              start_url: '/',
+              display: 'standalone',
+              theme_color: '#1d4ed8',
+              background_color: '#ffffff',
+              icons: [
+                {
+                  src: 'https://raw.githubusercontent.com/${{ github.repository }}/main/06-Iconos-y-Manifest/pwa-512x512.png',
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'any'
+                },
+                {
+                  src: 'https://raw.githubusercontent.com/${{ github.repository }}/main/06-Iconos-y-Manifest/pwa-maskable-512x512.png',
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'maskable'
+                }
+              ]
+            });
+            const server = http.createServer((req, res) => {
+              res.writeHead(200, { 'Content-Type': 'application/manifest+json' });
+              res.end(webManifest);
+            });
             (async () => {
-              const targetDir = path.resolve('android-twa');
-              const manifest = await TwaManifest.fromFile(path.join(targetDir, 'twa-manifest.json'));
-              const gen = new TwaGenerator();
-              await gen.createTwaProject(targetDir, manifest, new ConsoleLog('twa-gen'));
-            })().catch((e) => { console.error(e); process.exit(1); });
+              await new Promise((resolve) => server.listen(4173, '127.0.0.1', resolve));
+              try {
+                const targetDir = path.resolve('android-twa');
+                const manifest = await TwaManifest.fromFile(path.join(targetDir, 'twa-manifest.json'));
+                const gen = new TwaGenerator();
+                await gen.createTwaProject(targetDir, manifest, new ConsoleLog('twa-gen'));
+              } finally {
+                server.close();
+              }
+            })().catch((e) => { server.close(); console.error(e); process.exit(1); });
           "
 
       - name: Compilar y firmar APK con Gradle
