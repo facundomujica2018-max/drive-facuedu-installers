@@ -2,8 +2,28 @@ const { app, BrowserWindow, shell } = require('electron');
 
 const APP_URL = 'https://ayudafacuedudrive.ai.studio';
 const CHECK_INTERVAL_MS = 1000;
+const AUTH_HOSTS = new Set([
+  'ayudadrivefacueduloginsetup.firebaseapp.com',
+  'accounts.google.com',
+  'accounts.youtube.com',
+]);
+
 let activeVersion = null;
 let isCheckingVersion = false;
+
+function isAllowedPopup(urlStr) {
+  try {
+    const parsed = new URL(urlStr);
+    const base = new URL(APP_URL);
+    if (parsed.protocol !== 'https:') return false;
+    if (parsed.origin === base.origin) return true;
+    if (AUTH_HOSTS.has(parsed.hostname)) return true;
+    if (parsed.hostname.endsWith('.googleusercontent.com')) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
 
 function startBackgroundUpdater(win) {
   const check = async () => {
@@ -57,21 +77,47 @@ function createWindow() {
     },
   });
 
+  // Quitar la marca "Electron/..." del User-Agent para que Google OAuth funcione sin bloqueo
+  const cleanUA = win.webContents
+    .getUserAgent()
+    .replace(/\sElectron\/[^\s]+/g, '');
+  win.webContents.setUserAgent(cleanUA);
+
   win.loadURL(APP_URL);
   startBackgroundUpdater(win);
 
   win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isAllowedPopup(url)) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          width: 520,
+          height: 660,
+          autoHideMenuBar: true,
+          parent: win,
+          modal: false,
+          webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
+          },
+        },
+      };
+    }
+
     try {
-      const target = new URL(url);
-      const base = new URL(APP_URL);
-      if (target.origin !== base.origin) {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
         shell.openExternal(url);
-        return { action: 'deny' };
       }
     } catch {
-      return { action: 'deny' };
+      // Ignorar URL inválida
     }
-    return { action: 'allow' };
+    return { action: 'deny' };
+  });
+
+  win.webContents.on('did-create-window', (childWin) => {
+    childWin.webContents.setUserAgent(cleanUA);
   });
 }
 
