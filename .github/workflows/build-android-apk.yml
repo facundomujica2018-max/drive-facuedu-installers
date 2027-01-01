@@ -49,6 +49,7 @@ jobs:
           fi
 
       - name: Generar proyecto TWA (sin prompts)
+        timeout-minutes: 5
         run: |
           cat > android-twa/twa-manifest.json <<'EOF'
           {
@@ -108,20 +109,27 @@ jobs:
               ]
             });
             const server = http.createServer((req, res) => {
-              res.writeHead(200, { 'Content-Type': 'application/manifest+json' });
+              res.writeHead(200, {
+                'Content-Type': 'application/manifest+json',
+                'Connection': 'close'
+              });
               res.end(webManifest);
             });
             (async () => {
               await new Promise((resolve) => server.listen(4173, '127.0.0.1', resolve));
-              try {
-                const targetDir = path.resolve('android-twa');
-                const manifest = await TwaManifest.fromFile(path.join(targetDir, 'twa-manifest.json'));
-                const gen = new TwaGenerator();
-                await gen.createTwaProject(targetDir, manifest, new ConsoleLog('twa-gen'));
-              } finally {
-                server.close();
-              }
-            })().catch((e) => { server.close(); console.error(e); process.exit(1); });
+              const targetDir = path.resolve('android-twa');
+              const manifest = await TwaManifest.fromFile(path.join(targetDir, 'twa-manifest.json'));
+              const gen = new TwaGenerator();
+              await gen.createTwaProject(targetDir, manifest, new ConsoleLog('twa-gen'));
+              if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+              server.close();
+              process.exit(0);
+            })().catch((e) => {
+              if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+              server.close();
+              console.error(e);
+              process.exit(1);
+            });
           "
 
       - name: Compilar y firmar APK con Gradle
