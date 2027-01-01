@@ -17,6 +17,11 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Generar icono de la app desde SVG
+        shell: bash
+        run: |
+          npm install --no-save @resvg/resvg-js
+          node -e "const fs=require('fs'),{Resvg}=require('@resvg/resvg-js');fs.mkdirSync('build',{recursive:true});const svg=fs.readFileSync('06-Iconos-y-Manifest/icon.svg','utf8');fs.writeFileSync('build/icon.png',new Resvg(svg,{fitTo:{mode:'width',value:1024}}).render().asPng());const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.build=p.build||{};p.build.win=p.build.win||{};p.build.win.icon='build/icon.png';fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
       - run: npm run build:win
       - uses: actions/upload-artifact@v4
         with:
@@ -31,6 +36,11 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Generar icono de la app desde SVG
+        shell: bash
+        run: |
+          npm install --no-save @resvg/resvg-js
+          node -e "const fs=require('fs'),{Resvg}=require('@resvg/resvg-js');fs.mkdirSync('build',{recursive:true});const svg=fs.readFileSync('06-Iconos-y-Manifest/icon.svg','utf8');fs.writeFileSync('build/icon.png',new Resvg(svg,{fitTo:{mode:'width',value:1024}}).render().asPng());const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.build=p.build||{};p.build.mac=p.build.mac||{};p.build.mac.icon='build/icon.png';fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
       - run: npm run build:mac
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -49,6 +59,11 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Generar icono de la app desde SVG
+        shell: bash
+        run: |
+          npm install --no-save @resvg/resvg-js
+          node -e "const fs=require('fs'),{Resvg}=require('@resvg/resvg-js');fs.mkdirSync('build',{recursive:true});const svg=fs.readFileSync('06-Iconos-y-Manifest/icon.svg','utf8');fs.writeFileSync('build/icon.png',new Resvg(svg,{fitTo:{mode:'width',value:1024}}).render().asPng());const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.build=p.build||{};p.build.linux=p.build.linux||{};p.build.linux.icon='build/icon.png';fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
       - run: npm run build:linux
       - uses: actions/upload-artifact@v4
         with:
