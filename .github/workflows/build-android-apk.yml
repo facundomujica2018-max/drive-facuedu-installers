@@ -19,4 +19,4 @@ jobs:
           java-version: '17'
       - run: npm install -g @bubblewrap/cli
       - run: |
-          echo "Ejecuta 'bubblewrap init --manifest=https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/manifest.webmanifest' y 'bubblewrap build' con tu keystore en Secrets para firmar el APK."
+          echo "Ejecuta 'bubblewrap init --manifest=https://ais-pre-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/manifest.webmanifest' y 'bubblewrap build' con tu keystore en Secrets para firmar el APK."
