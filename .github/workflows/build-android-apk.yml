@@ -5,18 +5,111 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   android-apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
+
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '17'
-      - run: npm install -g @bubblewrap/cli
-      - run: |
-          echo "Ejecuta 'bubblewrap init --manifest=https://ais-pre-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/manifest.webmanifest' y 'bubblewrap build' con tu keystore en Secrets para firmar el APK."
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar @bubblewrap/core
+        run: npm install --no-save @bubblewrap/core
+
+      - name: Preparar keystore de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p android-twa
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android-twa/android.keystore
+            echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -v -keystore android-twa/android.keystore \
+              -alias drivefacuedu -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass DriveFacuedu123 -keypass DriveFacuedu123 \
+              -dname "CN=Drive Facuedu AYUDA, O=Facuedu, C=UY"
+            echo "KS_PASS=DriveFacuedu123" >> "$GITHUB_ENV"
+          fi
+
+      - name: Generar proyecto TWA (sin prompts)
+        run: |
+          cat > android-twa/twa-manifest.json <<'EOF'
+          {
+            "packageId": "uy.edu.facuedu.drive.ayuda",
+            "host": "ais-pre-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app",
+            "name": "Drive Facuedu AYUDA",
+            "launcherName": "Drive AYUDA",
+            "display": "standalone",
+            "themeColor": "#1d4ed8",
+            "navigationColor": "#1d4ed8",
+            "navigationColorDark": "#1e3a8a",
+            "backgroundColor": "#ffffff",
+            "enableNotifications": false,
+            "startUrl": "/",
+            "iconUrl": "https://raw.githubusercontent.com/${{ github.repository }}/main/06-Iconos-y-Manifest/pwa-512x512.png",
+            "maskableIconUrl": "https://raw.githubusercontent.com/${{ github.repository }}/main/06-Iconos-y-Manifest/pwa-maskable-512x512.png",
+            "webManifestUrl": "https://ais-pre-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/manifest.webmanifest",
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "drivefacuedu"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "appVersion": "1.0.0",
+            "splashScreenFadeOutDuration": 300,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-core",
+            "fallbackType": "customtabs",
+            "isChromeOSOnly": false,
+            "isMetaQuest": false
+          }
+          EOF
+          node -e "
+            const path = require('path');
+            const { TwaGenerator, TwaManifest, ConsoleLog } = require('@bubblewrap/core');
+            (async () => {
+              const targetDir = path.resolve('android-twa');
+              const manifest = await TwaManifest.fromFile(path.join(targetDir, 'twa-manifest.json'));
+              const gen = new TwaGenerator();
+              await gen.createTwaProject(targetDir, manifest, new ConsoleLog('twa-gen'));
+            })().catch((e) => { console.error(e); process.exit(1); });
+          "
+
+      - name: Compilar y firmar APK con Gradle
+        working-directory: android-twa
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$(pwd)/android.keystore" \
+            -Pandroid.injected.signing.store.password="${{ env.KS_PASS }}" \
+            -Pandroid.injected.signing.key.alias="drivefacuedu" \
+            -Pandroid.injected.signing.key.password="${{ env.KS_PASS }}"
+          cp app/build/outputs/apk/release/app-release.apk ../drive-facuedu-ayuda.apk
+
+      - name: Subir APK como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: drive-facuedu-ayuda.apk
+
+      - name: Publicar APK en Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Drive Facuedu AYUDA v1.0.0
+          make_latest: 'true'
+          files: drive-facuedu-ayuda.apk
