@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -29,6 +32,8 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run build:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
         with:
           name: macos-dmg-pkg
@@ -51,3 +56,22 @@ jobs:
           path: |
             dist-installers/*.deb
             dist-installers/*.AppImage
+
+  release:
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Drive Facuedu AYUDA v1.0.0
+          make_latest: 'true'
+          files: |
+            artifacts/windows-exe/*.exe
+            artifacts/macos-dmg-pkg/*.dmg
+            artifacts/macos-dmg-pkg/*.pkg
+            artifacts/linux-deb-appimage/*.deb
+            artifacts/linux-deb-appimage/*.AppImage
