@@ -1,0 +1,25 @@
+{
+  "packageId": "uy.edu.facuedu.drive.ayuda",
+  "host": "ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app",
+  "name": "Drive Facuedu AYUDA",
+  "launcherName": "Drive AYUDA",
+  "display": "standalone",
+  "themeColor": "#1d4ed8",
+  "navigationColor": "#1d4ed8",
+  "navigationColorDark": "#1e3a8a",
+  "backgroundColor": "#ffffff",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/pwa-maskable-512x512.png",
+  "webManifestUrl": "https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/manifest.webmanifest",
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "drivefacuedu"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs"
+}

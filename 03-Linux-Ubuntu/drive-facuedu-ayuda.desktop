@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Drive Facuedu AYUDA
+Comment=Nube de almacenamiento y planificacion docente (auto-actualizable)
+Exec=x-www-browser --app=https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app
+Icon=network-cloud
+Terminal=false
+StartupNotify=true
+Categories=Education;Office;Utility;

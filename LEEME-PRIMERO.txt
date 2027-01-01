@@ -1,0 +1,19 @@
+====================================================================
+DRIVE FACUEDU AYUDA — PAQUETE COMPLETO (ESCRITORIO + MÓVIL)
+Versión: 1.0.20270101-000739
+Generado: 2027-01-01T00:07:39.312Z
+URL oficial: https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app
+====================================================================
+
+CONTENIDO DEL ZIP:
+  01-Windows/          Acceso directo .bat, script .ps1 y kit Electron (.exe)
+  02-MacOS/            Lanzador .command y kit Electron (.dmg / .pkg)
+  03-Linux-Ubuntu/     Paquete REAL .deb listo para instalar, .desktop y kit (.AppImage)
+  04-Android-Movil/    Kit Bubblewrap TWA para compilar .apk real firmado
+  05-GitHub-Actions/   Workflows automáticos (se ejecutan en cada push a main)
+  06-Iconos-y-Manifest/ Íconos oficiales PNG/SVG para todas las plataformas
+
+ACTUALIZACIÓN AUTOMÁTICA:
+  Tanto la app instalada (PWA / WebAPK) como los lanzadores de escritorio y TWA
+  cargan automáticamente la última versión publicada con Service Worker autoUpdate.
+  Cada cambio nuevo en la app se refleja solo al abrirla o reconectarse a internet.

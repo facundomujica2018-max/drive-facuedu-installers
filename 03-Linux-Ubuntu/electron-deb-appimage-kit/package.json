@@ -1,0 +1,77 @@
+{
+  "name": "drive-facuedu-ayuda",
+  "productName": "Drive Facuedu AYUDA",
+  "version": "1.0.0",
+  "description": "Nube de almacenamiento y planificacion docente Drive Facuedu AYUDA (build 1.0.20270101-000739)",
+  "main": "main.js",
+  "author": "Drive Facuedu AYUDA <supportfacuedu.uy@gmail.com>",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:mac": "electron-builder --mac dmg pkg",
+    "build:linux": "electron-builder --linux deb AppImage",
+    "build:all": "electron-builder -wml"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "uy.edu.facuedu.drive.ayuda",
+    "productName": "Drive Facuedu AYUDA",
+    "directories": {
+      "output": "dist-installers"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "pkg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "category": "Education",
+      "maintainer": "Drive Facuedu AYUDA <supportfacuedu.uy@gmail.com>",
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+name: Compilar Android APK (TWA)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm install -g @bubblewrap/cli
+      - run: |
+          echo "Ejecuta 'bubblewrap init --manifest=https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app/manifest.webmanifest' y 'bubblewrap build' con tu keystore en Secrets para firmar el APK."
