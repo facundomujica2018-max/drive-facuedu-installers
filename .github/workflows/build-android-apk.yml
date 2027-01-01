@@ -23,7 +23,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Aceptar licencias de Android SDK
+        run: |
+          SDK_BIN="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_BIN" --licenses || true
 
       - name: Instalar @bubblewrap/core
         run: npm install --no-save @bubblewrap/core
