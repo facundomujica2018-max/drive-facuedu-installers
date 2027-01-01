@@ -1,6 +1,6 @@
 const { app, BrowserWindow, shell } = require('electron');
 
-const APP_URL = "https://ais-dev-vqeb3pwdhhpxau62cmjkd3-734303419156.us-west2.run.app";
+const APP_URL = 'https://ayudafacuedudrive.ai.studio';
 const CHECK_INTERVAL_MS = 1000;
 let activeVersion = null;
 let isCheckingVersion = false;
@@ -31,7 +31,7 @@ function startBackgroundUpdater(win) {
         }
       }
     } catch {
-      // Ignore temporary offline errors
+      // Ignorar errores temporales sin conexión
     } finally {
       isCheckingVersion = false;
     }
@@ -57,7 +57,6 @@ function createWindow() {
     },
   });
 
-  // Load live HTTPS app so updates deploy automatically without reinstalling
   win.loadURL(APP_URL);
   startBackgroundUpdater(win);
 
